@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#000000">
+<title>Brasa</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#000;--p:#161616;--p2:#232323;--b:#2e2e2e;--t:#eeeeee;--m:#8c8c8c;--o:#ff7a1a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--t);font:16px/1.6 system-ui,-apple-system,Roboto,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--b)}
+header h1{flex:1;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:none;border:0;width:42px;height:42px;border-radius:12px;font-size:20px;display:grid;place-items:center}
+.ib:active{background:var(--p2)}
+#msgs{flex:1;overflow-y:auto;padding:18px 14px;overscroll-behavior:contain}
+.vazio{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--m);text-align:center}
+.vazio b{font-size:26px;color:var(--t)}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--o);box-shadow:0 0 24px var(--o)}
+.m{margin-bottom:22px}
+.u{margin-left:auto;width:fit-content;max-width:85%;background:var(--p2);padding:10px 14px;border-radius:18px 18px 4px 18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tx{overflow-wrap:anywhere}
+.tx p,.tx ul,.tx ol{margin:0 0 10px}.tx ul,.tx ol{padding-left:22px}
+.tx h3,.tx h4,.tx h5{margin:14px 0 6px;line-height:1.3}
+.tx a{color:var(--o)}
+.tx code{background:var(--p2);padding:1px 5px;border-radius:5px;font:14px ui-monospace,monospace}
+.cb{margin:10px 0;border:1px solid var(--b);border-radius:10px;overflow:hidden;background:var(--p)}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 12px;background:var(--p2);color:var(--m);font-size:13px}
+.ch button{background:none;border:0;color:var(--o);padding:4px 8px}
+.cb pre{overflow-x:auto;padding:12px}.cb code{background:none;padding:0;font-size:13.5px}
+.acoes{display:flex;gap:4px;margin-top:4px}
+.acoes button{background:none;border:1px solid var(--b);border-radius:8px;padding:4px 10px;font-size:13px;color:var(--m)}
+.acoes button:active{color:var(--o);border-color:var(--o)}
+.cursor{display:inline-block;width:8px;height:16px;background:var(--o);vertical-align:-2px;animation:pisca 1s steps(2) infinite}
+@keyframes pisca{50%{opacity:0}}
+footer{padding:8px 10px 10px;border-top:1px solid var(--b)}
+.caixa{display:flex;align-items:flex-end;gap:8px;background:var(--p);border:1px solid var(--b);border-radius:22px;padding:6px 6px 6px 14px}
+.caixa:focus-within{border-color:var(--o)}
+textarea{flex:1;background:none;border:0;outline:0;color:var(--t);font:inherit;resize:none;max-height:140px;padding:6px 0}
+#enviar{width:38px;height:38px;border:0;border-radius:50%;background:var(--o);color:#000;font-size:18px;font-weight:700;flex:none}
+#enviar:disabled{background:var(--p2);color:var(--m)}
+#fundo{position:fixed;inset:0;background:#000a;opacity:0;pointer-events:none;transition:.2s;z-index:5}
+aside{position:fixed;top:0;bottom:0;left:0;width:82%;max-width:320px;background:var(--p);border-right:1px solid var(--b);transform:translateX(-100%);transition:transform .22s;z-index:6;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 10px calc(env(safe-area-inset-bottom) + 10px)}
+body.menu aside{transform:none}body.menu #fundo{opacity:1;pointer-events:auto}
+#novo{background:var(--o);color:#000;border:0;border-radius:12px;padding:12px;font-weight:600;margin-bottom:12px}
+#lista{flex:1;overflow-y:auto}
+.it{display:flex;align-items:center;border-radius:10px}
+.it.on{background:var(--p2)}.it.on .nm{color:var(--o)}
+.nm{flex:1;background:none;border:0;text-align:left;padding:11px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .ib{width:36px;height:36px;font-size:15px;color:var(--m)}
+</style>
+</head>
+<body>
+<div id="fundo"></div>
+<aside>
+  <button id="novo">+ Novo chat</button>
+  <div id="lista"></div>
+</aside>
+<header>
+  <button class="ib" id="abrirMenu" aria-label="Menu">☰</button>
+  <h1 id="titulo">Brasa</h1>
+  <button class="ib" id="novo2" aria-label="Novo chat">＋</button>
+</header>
+<main id="msgs"></main>
+<footer>
+  <div class="caixa">
+    <textarea id="campo" rows="1" placeholder="Escreva uma mensagem"></textarea>
+    <button id="enviar" aria-label="Enviar">↑</button>
+  </div>
+</footer>
+<script>
+const APP_NOME = 'Brasa'; // troque o nome aqui
+
+/* ===== CONECTE SUA API AQUI =====
+   Recebe a mensagem e o histórico [{role:'user'|'assistant', content:'...'}]
+   e precisa devolver (return) o texto da resposta. */
+async function enviarParaIA(mensagem, historico) {
+  // Exemplo:
+  // const r = await fetch('https://SUA-API/chat', {
+  //   method:'POST', headers:{'Content-Type':'application/json'},
+  //   body: JSON.stringify({ mensagem, historico })
+  // });
+  // const d = await r.json(); return d.resposta;
+  await new Promise(r => setTimeout(r, 600));
+  return '**Modo demonstração.** Você disse:\n\n> ' + mensagem +
+    '\n\nConecte sua API na função `enviarParaIA` dentro do index.html.\n\n```js\nconsole.log("funcionando!");\n```';
+}
+
+const $ = s => document.querySelector(s);
+const msgsEl = $('#msgs'), campo = $('#campo'), btn = $('#enviar');
+let chats = [], atual = null, ocupado = false, timer = null;
+try { chats = JSON.parse(localStorage.getItem('chats') || '[]'); } catch (e) {}
+const salvar = () => { try { localStorage.setItem('chats', JSON.stringify(chats)); } catch (e) {} };
+const chat = () => chats.find(c => c.id === atual);
+
+/* ===== Markdown ===== */
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const inl = s => s.replace(/`([^`]+)`/g, '<code>$1</code>')
+  .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>')
+  .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+function blocos(t) {
+  let h = '', lista = null, par = [];
+  const fp = () => { if (par.length) { h += '<p>' + par.join('<br>') + '</p>'; par = []; } };
+  const fl = () => { if (lista) { h += '</' + lista + '>'; lista = null; } };
+  for (const linha of esc(t).split('\n')) {
+    const s = linha.trim(); let m;
+    if (!s) { fp(); fl(); continue; }
+    if (m = s.match(/^(#{1,3})\s+(.*)/)) { fp(); fl(); const n = m[1].length + 2; h += `<h${n}>${inl(m[2])}</h${n}>`; continue; }
+    const ul = s.match(/^[-*•]\s+(.*)/), ol = s.match(/^\d+[.)]\s+(.*)/);
+    if (ul || ol) { fp(); const tg = ul ? 'ul' : 'ol'; if (lista !== tg) { fl(); h += '<' + tg + '>'; lista = tg; } h += '<li>' + inl((ul || ol)[1]) + '</li>'; continue; }
+    fl(); par.push(inl(s.replace(/^&gt;\s?/, '')));
+  }
+  fp(); fl(); return h;
+}
+function md(src) {
+  return src.split('```').map((p, k) => {
+    if (!(k % 2)) return blocos(p);
+    const nl = p.indexOf('\n'), lang = nl > -1 ? p.slice(0, nl).trim() : '', code = nl > -1 ? p.slice(nl + 1) : p;
+    return `<div class="cb"><div class="ch"><span>${esc(lang || 'código')}</span><button class="cp">Copiar</button></div><pre><code>${esc(code.replace(/\n$/, ''))}</code></pre></div>`;
+  }).join('');
+}
+
+/* ===== Tela ===== */
+const descer = () => msgsEl.scrollTop = msgsEl.scrollHeight;
+function bolhaIA(i, texto) {
+  const d = document.createElement('div'); d.className = 'm a';
+  d.innerHTML = `<div class="tx">${md(texto)}</div><div class="acoes"><button data-a="copiar" data-i="${i}">Copiar</button><button data-a="regen">Regenerar</button></div>`;
+  return d;
+}
+function render() {
+  const c = chat();
+  $('#titulo').textContent = c ? c.titulo : APP_NOME;
+  msgsEl.innerHTML = '';
+  if (!c || !c.msgs.length) {
+    msgsEl.innerHTML = `<div class="vazio"><div class="dot"></div><b>${esc(APP_NOME)}</b><span>Como posso ajudar?</span></div>`;
+  } else c.msgs.forEach((m, i) => {
+    if (m.r === 'u') { const d = document.createElement('div'); d.className = 'm u'; d.textContent = m.c; msgsEl.append(d); }
+    else msgsEl.append(bolhaIA(i, m.c));
+  });
+  [...msgsEl.querySelectorAll('.acoes')].forEach((a, k, arr) => { if (k < arr.length - 1) a.lastChild.remove(); });
+  descer(); lista();
+}
+function lista() {
+  const el = $('#lista'); el.innerHTML = '';
+  chats.forEach(c => {
+    const d = document.createElement('div'); d.className = 'it' + (c.id === atual ? ' on' : '');
+    d.innerHTML = `<button class="nm"></button><button class="ib" data-r>✎</button><button class="ib" data-x>🗑</button>`;
+    d.querySelector('.nm').textContent = c.titulo;
+    d.querySelector('.nm').onclick = () => { atual = c.id; fecharMenu(); render(); };
+    d.querySelector('[data-r]').onclick = () => { const n = prompt('Novo nome da conversa:', c.titulo); if (n && n.trim()) { c.titulo = n.trim(); salvar(); render(); } };
+    d.querySelector('[data-x]').onclick = () => { if (confirm('Excluir "' + c.titulo + '"?')) { chats = chats.filter(x => x !== c); if (atual === c.id) atual = chats[0]?.id || null; salvar(); render(); } };
+    el.append(d);
+  });
+}
+function novoChat() { if (ocupado) return; atual = null; fecharMenu(); render(); campo.focus(); }
+const fecharMenu = () => document.body.classList.remove('menu');
+
+/* ===== Conversa ===== */
+function digitar(el, texto, fim) {
+  let i = 0;
+  const passo = () => {
+    i = Math.min(texto.length, i + 2);
+    el.innerHTML = md(texto.slice(0, i)) + (i < texto.length ? '<span class="cursor"></span>' : '');
+    if (msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 120) descer();
+    if (i < texto.length) timer = setTimeout(passo, 14); else fim();
+  };
+  passo();
+}
+async function responder() {
+  const c = chat(); ocupado = true; btn.disabled = true;
+  const hist = c.msgs.map(m => ({ role: m.r === 'u' ? 'user' : 'assistant', content: m.c }));
+  const ultima = hist[hist.length - 1].content;
+  const d = document.createElement('div'); d.className = 'm a'; d.innerHTML = '<div class="tx"><span class="cursor"></span></div>';
+  msgsEl.append(d); descer();
+  let txt;
+  try { txt = await enviarParaIA(ultima, hist); if (!txt) throw new Error('resposta vazia'); }
+  catch (e) { txt = '⚠️ Não foi possível obter a resposta (' + e.message + '). Toque em Regenerar para tentar de novo.'; }
+  c.msgs.push({ r: 'a', c: String(txt) }); salvar();
+  digitar(d.firstChild, String(txt), () => { ocupado = false; btn.disabled = false; render(); });
+}
+function enviar() {
+  const t = campo.value.trim(); if (!t || ocupado) return;
+  if (!chat()) { const c = { id: Date.now().toString(36), titulo: t.slice(0, 32), msgs: [] }; chats.unshift(c); atual = c.id; }
+  chat().msgs.push({ r: 'u', c: t }); salvar();
+  campo.value = ''; ajustar(); render(); responder();
+}
+function regenerar() {
+  const c = chat(); if (ocupado || !c) return;
+  if (c.msgs[c.msgs.length - 1]?.r === 'a') c.msgs.pop();
+  salvar(); render(); responder();
+}
+function copiar(t, b) {
+  navigator.clipboard.writeText(t).then(() => { const o = b.textContent; b.textContent = 'Copiado'; setTimeout(() => b.textContent = o, 1200); });
+}
+
+/* ===== Eventos ===== */
+const ajustar = () => { campo.style.height = 'auto'; campo.style.height = campo.scrollHeight + 'px'; };
+campo.addEventListener('input', ajustar);
+btn.onclick = enviar;
+$('#abrirMenu').onclick = () => document.body.classList.add('menu');
+$('#fundo').onclick = fecharMenu;
+$('#novo').onclick = novoChat; $('#novo2').onclick = novoChat;
+msgsEl.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.classList.contains('cp')) copiar(b.closest('.cb').querySelector('code').textContent, b);
+  else if (b.dataset.a === 'copiar') copiar(chat().msgs[b.dataset.i].c, b);
+  else if (b.dataset.a === 'regen') regenerar();
+});
+
+atual = chats[0]?.id || null;
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+  </html>
